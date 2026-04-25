@@ -1,0 +1,92 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { IMPACT_STATS } from '../constants';
+
+const Impact: React.FC = () => {
+  return (
+    <section
+      id="impact"
+      className="relative py-32 bg-background dark:bg-primary text-primary dark:text-white transition-colors duration-500 overflow-hidden"
+    >
+      {/* Subtle grid backdrop */}
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-[0.04] dark:opacity-[0.08] pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
+        }}
+      />
+
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
+          <div>
+            <div className="flex items-center gap-4 mb-4">
+              <div className="h-px w-12 bg-secondary" />
+              <span className="text-secondary font-bold tracking-[0.2em] uppercase text-sm">
+                Selected Impact
+              </span>
+            </div>
+            <h2 className="font-serif text-6xl md:text-8xl font-black leading-none">
+              Numbers<span className="text-secondary">.</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-gray-600 dark:text-gray-400 text-lg leading-relaxed text-left md:text-right font-medium">
+            What "platform engineer" actually means: uptime sustained, traffic served, and incidents resolved before customers notice.
+          </p>
+        </div>
+
+        {/* Stat grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {IMPACT_STATS.map((stat, i) => {
+            const Icon = stat.icon;
+            return (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{
+                  duration: 0.7,
+                  delay: i * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group relative p-8 rounded-3xl bg-white dark:bg-white/5 border border-primary/10 dark:border-white/10 backdrop-blur-sm transition-shadow duration-500 hover:shadow-2xl hover:shadow-secondary/10"
+              >
+                {/* Accent line */}
+                <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-secondary/40 to-transparent group-hover:via-secondary transition-colors" />
+
+                <div className="flex items-start justify-between mb-8">
+                  <div className="p-3 rounded-2xl bg-secondary/10 border border-secondary/20 group-hover:bg-secondary group-hover:border-secondary transition-colors duration-300">
+                    <Icon size={22} className="text-secondary group-hover:text-white transition-colors" />
+                  </div>
+                  <span className="font-mono text-xs text-gray-400 uppercase tracking-widest">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+
+                <div className="font-serif text-6xl md:text-7xl font-black leading-none tracking-tight mb-4">
+                  {stat.value}
+                  <span className="text-secondary">{stat.suffix}</span>
+                </div>
+
+                <h3 className="font-serif text-xl md:text-2xl font-bold mb-3">
+                  {stat.label}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                  {stat.description}
+                </p>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Impact;

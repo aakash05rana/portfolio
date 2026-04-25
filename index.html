@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aakash Rana — Tech Lead · Senior Backend Engineer</title>
+    <meta name="description" content="Aakash Rana — Tech Lead and platform engineer. Authorization platforms, multi-tenant SaaS, AI infrastructure. OpenFGA, Keycloak, FastAPI, Temporal, Kubernetes." />
+    <meta property="og:title" content="Aakash Rana — Tech Lead · Senior Backend Engineer" />
+    <meta property="og:description" content="Authorization platforms, multi-tenant SaaS, AI infrastructure. 4+ years shipping production systems end-to-end." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#EF8354" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Montserrat', 'sans-serif'],
+              serif: ['Playfair Display', 'serif'],
+            },
+            colors: {
+              primary: '#2D3142',
+              secondary: '#EF8354',
+              accent: '#BFC0C0',
+              background: '#F4F5F5',
+              surface: '#FFFFFF',
+              darkbg: '#1F222E',
+            },
+            animation: {
+              'spin-slow': 'spin 3s linear infinite',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 100px;
+      }
+      .fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #BFC0C0;
+        border-radius: 5px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #EF8354;
+      }
+      /* ---- Detail View: Full-screen slide-up overlay ---- */
+      .detail-overlay {
+        opacity: 0;
+        transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .detail-overlay.active { opacity: 1; }
+
+      .detail-panel {
+        transform: translateY(100%);
+        transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .detail-overlay.active .detail-panel {
+        transform: translateY(0);
+      }
+
+      /* Stagger-in children */
+      .stagger-item {
+        opacity: 0;
+        transform: translateY(32px);
+        transition: opacity 500ms ease-out, transform 500ms ease-out;
+      }
+      .detail-overlay.active .stagger-item.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Pillar card entrance */
+      .pillar-card {
+        opacity: 0;
+        transform: translateY(40px) scale(0.97);
+        transition: opacity 600ms ease-out, transform 600ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease;
+      }
+      .detail-overlay.active .pillar-card.visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      /* Highlight list items slide-in */
+      .highlight-item {
+        opacity: 0;
+        transform: translateX(-20px);
+        transition: opacity 400ms ease-out, transform 400ms ease-out;
+      }
+      .detail-overlay.active .highlight-item.visible {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* Tech badge pop-in */
+      .tech-badge-anim {
+        opacity: 0;
+        transform: scale(0.7);
+        transition: opacity 300ms ease-out, transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .detail-overlay.active .tech-badge-anim.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Accent line grow */
+      .accent-line {
+        transform-origin: left;
+        transform: scaleX(0);
+        transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .detail-overlay.active .accent-line.visible {
+        transform: scaleX(1);
+      }
+
+      /* Number counter pulse */
+      @keyframes countPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.15); }
+        100% { transform: scale(1); }
+      }
+      .count-pulse { animation: countPulse 0.5s ease-out; }
+
+      /* Close button spin */
+      .close-btn-detail {
+        transition: transform 300ms ease, background 200ms ease;
+      }
+      .close-btn-detail:hover {
+        transform: rotate(90deg);
+      }
+
+      /* Scroll indicator bounce */
+      @keyframes scrollBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(6px); }
+      }
+      .scroll-indicator {
+        animation: scrollBounce 2s ease-in-out infinite;
+      }
+
+      /* Brutalist accent stripe */
+      .accent-stripe {
+        background: repeating-linear-gradient(
+          -45deg,
+          #EF8354,
+          #EF8354 4px,
+          transparent 4px,
+          transparent 12px
+        );
+      }
+
+      /* Modal animations (legacy - keep for compat) */
+      .modal-backdrop {
+        opacity: 0;
+        transition: opacity 300ms ease-out;
+      }
+      .modal-backdrop.active {
+        opacity: 1;
+      }
+      .modal-content {
+        opacity: 0;
+        transform: scale(0.95) translateY(20px);
+        transition: all 300ms ease-out;
+      }
+      .modal-content.active {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    </style>
+  </head>
+  <body class="bg-background dark:bg-primary text-primary dark:text-white antialiased selection:bg-secondary selection:text-white transition-colors duration-500">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
