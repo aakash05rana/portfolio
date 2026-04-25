@@ -44,9 +44,10 @@ const Navbar: React.FC = () => {
 
   const navLinks = [
     { name: 'About', id: 'about' },
+    { name: 'Workflow', id: 'workflow' },
     { name: 'Impact', id: 'impact' },
-    { name: 'Skills', id: 'skills' },
     { name: 'Experience', id: 'experience' },
+    { name: 'Architecture', id: 'architecture' },
     { name: 'Projects', id: 'projects' },
   ];
 
