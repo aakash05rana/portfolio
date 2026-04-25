@@ -21,10 +21,10 @@ export const HERO_INTRO = (
 );
 
 export const HERO_STATS: HeroStat[] = [
-  { label: 'YEARS EXPERIENCE',     value: 4,    suffix: '+', icon: Briefcase },
-  { label: 'PRODUCTION SERVICES',  value: 8,    suffix: '+', icon: Server    },
-  { label: 'SDK RELEASES SHIPPED', value: 50,   suffix: '+', icon: Sparkles  },
-  { label: 'EVENTS / SEC',         value: 1000, suffix: '+', icon: Activity  },
+  { label: 'YEARS BUILDING BACKENDS', value: 4,    suffix: '+', icon: Briefcase },
+  { label: 'SERVICES OWNED',          value: 8,    suffix: '+', icon: Server    },
+  { label: 'PRODUCTION RELEASES',     value: 50,   suffix: '+', icon: Sparkles  },
+  { label: 'EVENTS / SEC AT PEAK',    value: 1000, suffix: '+', icon: Activity  },
 ];
 
 export const IMPACT_STATS: ImpactStat[] = [
@@ -39,9 +39,9 @@ export const IMPACT_STATS: ImpactStat[] = [
   {
     value: '~80',
     suffix: '',
-    label: 'Endpoints Migrated',
+    label: 'API Endpoints Secured',
     description:
-      'Behind a unified authorization SDK across 8+ backend services — replacing per-service RBAC with one source of truth.',
+      'Hand-rolled RBAC across the platform replaced with a unified authorization SDK. One source of truth across 8+ backend services.',
     icon: Shield,
   },
   {

@@ -27,12 +27,12 @@ const Projects: React.FC = () => {
   return (
     <section
       id="projects"
-      className="py-32 bg-background dark:bg-primary text-primary dark:text-white relative overflow-hidden transition-colors duration-500"
+      className="py-14 md:py-16 bg-background dark:bg-primary text-primary dark:text-white relative overflow-hidden transition-colors duration-500"
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
 
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between md:items-end mb-16 md:mb-20 gap-6 md:gap-8">
+        <div className="flex flex-col md:flex-row justify-between md:items-end mb-12 md:mb-16 gap-6 md:gap-8">
           <div>
             <div className="flex items-center gap-4 mb-4">
               <div className="h-px w-12 bg-secondary" />

@@ -26,7 +26,7 @@ const CONTACTS = [
 
 const Footer: React.FC = () => {
   return (
-    <footer className="relative bg-primary dark:bg-black text-white pt-24 pb-12 rounded-t-[3rem] transition-colors duration-500 overflow-hidden">
+    <footer className="relative bg-primary dark:bg-black text-white pt-20 md:pt-24 pb-10 rounded-t-[3rem] transition-colors duration-500 overflow-hidden">
       {/* Soft glow accents */}
       <div
         aria-hidden

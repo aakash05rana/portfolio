@@ -42,11 +42,11 @@ const Experience: React.FC = () => {
   };
 
   return (
-    <section id="experience" className="py-32 bg-background dark:bg-primary text-primary dark:text-white transition-colors duration-500">
+    <section id="experience" className="py-14 md:py-16 bg-background dark:bg-primary text-primary dark:text-white transition-colors duration-500">
       <div className="max-w-[1400px] mx-auto px-6 md:px-12">
 
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-24 border-b border-gray-300 dark:border-white/10 pb-8 transition-colors">
+        <div className="flex flex-col md:flex-row justify-between items-end mb-10 md:mb-12 border-b border-gray-300 dark:border-white/10 pb-6 transition-colors">
           <h2 className="font-serif text-6xl md:text-8xl font-black leading-none text-primary dark:text-white">
             Journey<span className="text-secondary">.</span>
           </h2>

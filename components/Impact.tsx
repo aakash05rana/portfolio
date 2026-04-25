@@ -6,7 +6,7 @@ const Impact: React.FC = () => {
   return (
     <section
       id="impact"
-      className="relative py-28 md:py-32 bg-background dark:bg-primary text-primary dark:text-white transition-colors duration-500 overflow-hidden"
+      className="relative py-14 md:py-16 bg-background dark:bg-primary text-primary dark:text-white transition-colors duration-500 overflow-hidden"
     >
       {/* Subtle grid backdrop */}
       <div
@@ -23,7 +23,7 @@ const Impact: React.FC = () => {
 
       <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:justify-between md:items-end mb-16 md:mb-20 gap-6 md:gap-8">
+        <div className="flex flex-col md:flex-row md:justify-between md:items-end mb-12 md:mb-16 gap-6 md:gap-8">
           <div>
             <div className="flex items-center gap-4 mb-4">
               <div className="h-px w-12 bg-secondary" />

@@ -33,7 +33,7 @@ const Hero: React.FC = () => {
     <section
       ref={sectionRef}
       id="about"
-      className="relative min-h-screen flex items-center pt-32 pb-24 overflow-hidden bg-background dark:bg-primary transition-colors duration-500"
+      className="relative min-h-screen flex items-center pt-28 pb-20 md:pt-32 md:pb-24 overflow-hidden bg-background dark:bg-primary transition-colors duration-500"
     >
       {/* Decorative blobs (parallax) */}
       <motion.div
