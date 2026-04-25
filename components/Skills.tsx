@@ -44,7 +44,7 @@ const Skills: React.FC = () => {
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 whileHover={{ y: -8, x: -4 }}
-                className="group relative bg-white dark:bg-primary border-2 border-primary dark:border-white/30 rounded-2xl p-7 flex flex-col justify-between min-h-[280px] transition-shadow duration-300 shadow-[6px_6px_0px_0px_rgba(45,49,66,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.6)] hover:shadow-[10px_10px_0px_0px_#EF8354] dark:hover:shadow-[10px_10px_0px_0px_#EF8354]"
+                className="group relative bg-white dark:bg-primary border-2 border-primary dark:border-white/30 rounded-2xl p-7 flex flex-col min-h-[260px] transition-shadow duration-300 shadow-[6px_6px_0px_0px_rgba(45,49,66,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.6)] hover:shadow-[10px_10px_0px_0px_#EF8354] dark:hover:shadow-[10px_10px_0px_0px_#EF8354]"
               >
                 {/* Top */}
                 <div className="flex justify-between items-start">
@@ -73,11 +73,6 @@ const Skills: React.FC = () => {
                       </span>
                     ))}
                   </div>
-                </div>
-
-                {/* Bottom */}
-                <div className="mt-6 pt-5 border-t border-gray-100 dark:border-white/10 text-[11px] font-bold uppercase tracking-wider text-gray-400 group-hover:text-secondary transition-colors">
-                  {skill.items.length} technologies
                 </div>
               </motion.div>
             );

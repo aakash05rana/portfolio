@@ -14,15 +14,7 @@ export const SOCIAL_LINKS: SocialLinks = {
   email: "mailto:aakash05rana@gmail.com",
 };
 
-export const HERO_TITLES = [
-  "Tech Lead",
-  "Platform Engineer",
-  "Backend Architect",
-  "Authorization Nerd",
-  "Distributed Systems",
-  "Production Firefighter",
-  "Trail Runner",
-];
+export const HERO_STATUS = "Available · Senior remote roles";
 
 export const HERO_INTRO = (
   "I'm Aakash Rana — Tech Lead and Senior Backend Engineer. I design, build, and operate platform-scale systems end-to-end: authorization, multi-tenant SaaS, AI agent infrastructure. Promoted youngest Team Lead at my company while still shipping code, deploying, and taking pager duty every week."
@@ -345,25 +337,6 @@ export const PROJECTS: FeaturedProject[] = [
       'Real-time scoring system handling many concurrent contestants.',
       'Secure payment-gateway integration and wallet management.',
       'WebSocket-driven live score updates and push notifications.',
-    ],
-  },
-  {
-    id: 'portfolio',
-    title: 'This Portfolio',
-    description:
-      'Vite + React 19 + TypeScript + Tailwind. Premium animations via framer-motion, brutalist accent details.',
-    longDescription:
-      'Built and continuously refined as a single-page editorial portfolio. Pure client-side React + Vite, Tailwind via CDN, fonts via Google Fonts. Animations layered with framer-motion variants, scroll-triggered reveals, and a count-up impact section.',
-    technologies: ['React 19', 'Vite', 'TypeScript', 'Tailwind CSS', 'framer-motion'],
-    type: 'Personal',
-    link: 'https://aakash-sde-portfolio.vercel.app/',
-    github: 'https://github.com/aakash05rana/portfolio',
-    featured: false,
-    highlights: [
-      'Editorial typography (Playfair Display + Montserrat) with serif/sans interplay.',
-      'framer-motion for staggered reveals, count-up stats, and hero entrance.',
-      'Brutalist offset-shadow card system carrying through hero, skills, and projects.',
-      'Light + dark theme with smooth transitions.',
     ],
   },
 ];

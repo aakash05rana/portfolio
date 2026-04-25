@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
-import { Github, Linkedin, Twitter, Mail, Sparkles, ArrowRight } from 'lucide-react';
-import { SOCIAL_LINKS, HERO_TITLES, HERO_INTRO, HERO_STATS } from '../constants';
+import { Mail, Sparkles, ArrowRight } from 'lucide-react';
+import { SOCIAL_LINKS, HERO_STATUS, HERO_INTRO, HERO_STATS } from '../constants';
 import CountUp from './CountUp';
 
 const Hero: React.FC = () => {
-  const [titleIdx, setTitleIdx] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
 
   const { scrollY } = useScroll();
@@ -17,13 +16,6 @@ const Hero: React.FC = () => {
   const my = useMotionValue(0);
   const orbX = useSpring(mx, { stiffness: 60, damping: 22, mass: 1.5 });
   const orbY = useSpring(my, { stiffness: 60, damping: 22, mass: 1.5 });
-
-  useEffect(() => {
-    const t = setInterval(() => {
-      setTitleIdx((i) => (i + 1) % HERO_TITLES.length);
-    }, 2400);
-    return () => clearInterval(t);
-  }, []);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -88,18 +80,12 @@ const Hero: React.FC = () => {
               className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-white/10 border border-gray-100 dark:border-white/10 rounded-full shadow-sm mb-8 backdrop-blur-sm"
             >
               <span className="relative flex w-2 h-2">
-                <span className="absolute inline-flex w-full h-full bg-secondary rounded-full opacity-60 animate-ping" />
-                <span className="relative inline-flex w-2 h-2 bg-secondary rounded-full" />
+                <span className="absolute inline-flex w-full h-full bg-green-400 rounded-full opacity-60 animate-ping" />
+                <span className="relative inline-flex w-2 h-2 bg-green-400 rounded-full" />
               </span>
-              <motion.span
-                key={titleIdx}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="text-xs font-bold tracking-widest uppercase text-primary dark:text-white"
-              >
-                {HERO_TITLES[titleIdx]}
-              </motion.span>
+              <span className="text-xs font-bold tracking-widest uppercase text-primary dark:text-white">
+                {HERO_STATUS}
+              </span>
             </motion.div>
 
             <h1 className="font-serif text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-black leading-[0.95] md:leading-[0.9] text-primary dark:text-white tracking-tighter">
@@ -169,29 +155,6 @@ const Hero: React.FC = () => {
               </motion.a>
             </div>
 
-            {/* Social */}
-            <div className="flex items-center gap-8 pt-4">
-              {[
-                { href: SOCIAL_LINKS.github,   Icon: Github,   label: 'GitHub' },
-                { href: SOCIAL_LINKS.linkedin, Icon: Linkedin, label: 'LinkedIn' },
-                { href: SOCIAL_LINKS.twitter,  Icon: Twitter,  label: 'Twitter' },
-                { href: SOCIAL_LINKS.email,    Icon: Mail,     label: 'Email' },
-              ].map(({ href, Icon, label }) => (
-                <motion.a
-                  whileHover={{ y: -3, scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                  key={label}
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="text-gray-400 hover:text-secondary dark:hover:text-secondary transition-colors"
-                >
-                  <Icon size={24} />
-                </motion.a>
-              ))}
-            </div>
           </motion.div>
         </div>
 

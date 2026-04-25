@@ -36,7 +36,7 @@ const Impact: React.FC = () => {
             </h2>
           </div>
           <p className="max-w-md text-gray-600 dark:text-gray-400 text-base md:text-lg leading-relaxed font-medium md:text-right">
-            What &quot;platform engineer&quot; actually means: uptime sustained, traffic served, and incidents resolved before customers notice.
+            Uptime sustained, traffic served, incidents resolved before customers notice.
           </p>
         </div>
 

@@ -1,7 +1,28 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Github, Linkedin, Twitter, ArrowUpRight, MapPin, Mail } from 'lucide-react';
+import { Github, Linkedin, Twitter, ArrowUpRight, Mail } from 'lucide-react';
 import { SOCIAL_LINKS } from '../constants';
+
+const CONTACTS = [
+  {
+    label: 'GitHub',
+    handle: '@aakash05rana',
+    href: SOCIAL_LINKS.github,
+    Icon: Github,
+  },
+  {
+    label: 'LinkedIn',
+    handle: '@aakash05rana',
+    href: SOCIAL_LINKS.linkedin,
+    Icon: Linkedin,
+  },
+  {
+    label: 'X / Twitter',
+    handle: '@aakash05rana',
+    href: SOCIAL_LINKS.twitter,
+    Icon: Twitter,
+  },
+];
 
 const Footer: React.FC = () => {
   return (
@@ -111,47 +132,63 @@ const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Contact details */}
-        <div className="grid md:grid-cols-2 gap-10 mb-16 pt-10 border-t border-white/10">
-          <div className="space-y-3">
-            <a
-              href={SOCIAL_LINKS.email}
-              className="block text-2xl md:text-3xl font-serif hover:text-secondary transition-colors"
-            >
+        {/* Email row */}
+        <div className="pt-10 mb-10 border-t border-white/10">
+          <a
+            href={SOCIAL_LINKS.email}
+            className="group inline-flex items-baseline gap-3 hover:text-secondary transition-colors"
+          >
+            <span className="font-serif text-3xl md:text-5xl font-bold tracking-tight">
               aakash05rana@gmail.com
-            </a>
-            <div className="flex items-center gap-2 text-gray-400">
-              <MapPin size={16} />
-              <span>Gurugram, India · Open to US/UK remote</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-5 md:justify-end">
-            {[
-              { href: SOCIAL_LINKS.github,   Icon: Github,   label: 'GitHub' },
-              { href: SOCIAL_LINKS.linkedin, Icon: Linkedin, label: 'LinkedIn' },
-              { href: SOCIAL_LINKS.twitter,  Icon: Twitter,  label: 'Twitter' },
-            ].map(({ href, Icon, label }) => (
-              <motion.a
-                key={label}
-                whileHover={{ y: -3, scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="p-3 rounded-full border border-white/10 hover:border-secondary hover:text-secondary transition-colors"
-              >
-                <Icon size={22} />
-              </motion.a>
-            ))}
+            </span>
+            <ArrowUpRight
+              size={28}
+              className="text-gray-500 group-hover:text-secondary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all shrink-0"
+            />
+          </a>
+          <div className="text-gray-400 mt-3 text-sm md:text-base font-medium">
+            Gurugram, India · Open to US/UK remote
           </div>
         </div>
 
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 gap-3">
-          <p>&copy; {new Date().getFullYear()} Aakash Rana. All rights reserved.</p>
-          <p>Built with React, Vite, Tailwind &amp; framer-motion.</p>
+        {/* Contact cards (replaces tiny icon buttons) */}
+        <div className="grid sm:grid-cols-3 gap-3 md:gap-4 mb-12">
+          {CONTACTS.map(({ label, handle, href, Icon }, i) => (
+            <motion.a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ y: -4 }}
+              className="group flex items-center justify-between p-5 md:p-6 rounded-2xl border border-white/10 hover:border-secondary hover:bg-white/[0.04] transition-colors"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 group-hover:bg-secondary group-hover:border-secondary transition-colors">
+                  <Icon size={18} className="text-white group-hover:text-white transition-colors" />
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-bold mb-1">
+                    {label}
+                  </div>
+                  <div className="font-mono text-sm md:text-base text-white">
+                    {handle}
+                  </div>
+                </div>
+              </div>
+              <ArrowUpRight
+                size={20}
+                className="text-gray-500 group-hover:text-secondary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all shrink-0"
+              />
+            </motion.a>
+          ))}
+        </div>
+
+        <div className="border-t border-white/10 pt-8 text-sm text-gray-500">
+          &copy; {new Date().getFullYear()} Aakash Rana
         </div>
       </div>
     </footer>
