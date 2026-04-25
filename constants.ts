@@ -41,7 +41,7 @@ export const IMPACT_STATS: ImpactStat[] = [
     suffix: '%',
     label: 'Uptime',
     description:
-      'Sustained across platform services. Multi-region disaster recovery on Kafka MirrorMaker2 and Azure Flexible Server replication.',
+      'Sustained across multi-tenant platform services. OpenTelemetry-traced, Prometheus-alerted, on-call playbooks tested in production.',
     icon: GaugeCircle,
   },
   {
@@ -81,7 +81,7 @@ export const SKILLS: SkillCategory[] = [
     id: 'backend',
     category: 'Backend & Workflows',
     icon: Server,
-    items: ['FastAPI', 'Node.js', 'Nest.js', '.NET', 'Temporal.io', 'async SQLAlchemy', 'Pydantic', 'Celery'],
+    items: ['FastAPI', 'Node.js', 'Nest.js', '.NET', 'Temporal.io', 'async SQLAlchemy', 'Pydantic', 'gRPC'],
   },
   {
     id: 'authz',

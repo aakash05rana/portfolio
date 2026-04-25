@@ -1,14 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import { Github, Linkedin, Twitter, Mail, Sparkles, ArrowRight } from 'lucide-react';
 import { SOCIAL_LINKS, HERO_TITLES, HERO_INTRO, HERO_STATS } from '../constants';
 import CountUp from './CountUp';
 
 const Hero: React.FC = () => {
   const [titleIdx, setTitleIdx] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+
   const { scrollY } = useScroll();
   const heroBgY = useTransform(scrollY, [0, 600], [0, 80]);
   const heroOpacity = useTransform(scrollY, [0, 400], [1, 0.4]);
+
+  // Mouse-following orb
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const orbX = useSpring(mx, { stiffness: 60, damping: 22, mass: 1.5 });
+  const orbY = useSpring(my, { stiffness: 60, damping: 22, mass: 1.5 });
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -17,12 +25,25 @@ const Hero: React.FC = () => {
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      const rect = sectionRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      mx.set(e.clientX - rect.left);
+      my.set(e.clientY - rect.top);
+    };
+    const el = sectionRef.current;
+    el?.addEventListener('mousemove', onMove);
+    return () => el?.removeEventListener('mousemove', onMove);
+  }, [mx, my]);
+
   return (
     <section
+      ref={sectionRef}
       id="about"
-      className="relative min-h-screen flex items-center pt-32 pb-20 overflow-hidden bg-background dark:bg-primary transition-colors duration-500"
+      className="relative min-h-screen flex items-center pt-32 pb-24 overflow-hidden bg-background dark:bg-primary transition-colors duration-500"
     >
-      {/* Decorative blobs */}
+      {/* Decorative blobs (parallax) */}
       <motion.div
         style={{ y: heroBgY, opacity: heroOpacity }}
         aria-hidden
@@ -33,6 +54,14 @@ const Hero: React.FC = () => {
         aria-hidden
         className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-100/60 dark:bg-blue-900/20 rounded-full blur-3xl pointer-events-none"
       />
+
+      {/* Mouse-following gradient orb */}
+      <motion.div
+        aria-hidden
+        style={{ x: orbX, y: orbY, translateX: '-50%', translateY: '-50%' }}
+        className="hidden md:block absolute pointer-events-none w-[420px] h-[420px] rounded-full bg-secondary/20 dark:bg-secondary/15 blur-[120px] mix-blend-screen"
+      />
+
       {/* Subtle dotted grid */}
       <div
         aria-hidden
@@ -45,7 +74,7 @@ const Hero: React.FC = () => {
         }}
       />
 
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 w-full relative z-10 flex flex-col gap-16">
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 w-full relative z-10 flex flex-col gap-14 md:gap-16">
 
         {/* Top: Split Layout */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
@@ -66,7 +95,6 @@ const Hero: React.FC = () => {
                 key={titleIdx}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.4 }}
                 className="text-xs font-bold tracking-widest uppercase text-primary dark:text-white"
               >
@@ -74,7 +102,7 @@ const Hero: React.FC = () => {
               </motion.span>
             </motion.div>
 
-            <h1 className="font-serif text-6xl md:text-8xl lg:text-9xl font-black leading-[0.9] text-primary dark:text-white tracking-tighter">
+            <h1 className="font-serif text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-black leading-[0.95] md:leading-[0.9] text-primary dark:text-white tracking-tighter">
               <motion.span
                 initial={{ opacity: 0, y: 28 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -108,7 +136,7 @@ const Hero: React.FC = () => {
             transition={{ duration: 0.9, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 flex flex-col justify-end h-full lg:pt-12 space-y-8"
           >
-            <p className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 leading-relaxed font-medium">
+            <p className="text-lg sm:text-xl md:text-2xl text-gray-600 dark:text-gray-300 leading-relaxed font-medium">
               {HERO_INTRO}
             </p>
 
@@ -168,7 +196,7 @@ const Hero: React.FC = () => {
         </div>
 
         {/* Bottom: Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {HERO_STATS.map((stat, i) => {
             const Icon = stat.icon;
             return (
@@ -182,13 +210,13 @@ const Hero: React.FC = () => {
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 whileHover={{ y: -6, x: -4 }}
-                className="group relative bg-white dark:bg-white/5 border-2 border-primary dark:border-white/20 rounded-2xl p-6 md:p-8 transition-shadow duration-300 shadow-[6px_6px_0px_0px_rgba(45,49,66,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.15)] hover:shadow-[10px_10px_0px_0px_#EF8354] dark:hover:shadow-[10px_10px_0px_0px_#EF8354]"
+                className="group relative bg-white dark:bg-white/5 border-2 border-primary dark:border-white/20 rounded-2xl p-5 md:p-8 transition-shadow duration-300 shadow-[6px_6px_0px_0px_rgba(45,49,66,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.15)] hover:shadow-[10px_10px_0px_0px_#EF8354] dark:hover:shadow-[10px_10px_0px_0px_#EF8354]"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider">
+                  <span className="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider leading-tight">
                     {stat.label}
                   </span>
-                  <Icon className="text-secondary" size={20} />
+                  <Icon className="text-secondary shrink-0" size={20} />
                 </div>
                 <p className="text-4xl md:text-5xl font-black text-primary dark:text-white font-serif tracking-tight">
                   <CountUp to={stat.value} suffix={stat.suffix} />
@@ -199,21 +227,6 @@ const Hero: React.FC = () => {
         </div>
 
       </div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 1 }}
-        className="absolute left-1/2 -translate-x-1/2 bottom-8 hidden md:flex flex-col items-center gap-2 text-gray-400 dark:text-gray-500"
-      >
-        <span className="text-[10px] tracking-[0.3em] uppercase font-semibold">Scroll</span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-px h-8 bg-gray-300 dark:bg-white/20"
-        />
-      </motion.div>
     </section>
   );
 };
