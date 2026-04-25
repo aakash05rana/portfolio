@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Sun, Moon, Download } from 'lucide-react';
 import { SOCIAL_LINKS } from '../constants';
+import { isSectionHidden } from './Section';
 
 const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -43,13 +44,13 @@ const Navbar: React.FC = () => {
   };
 
   const navLinks = [
-    { name: 'About', id: 'about' },
-    { name: 'Workflow', id: 'workflow' },
-    { name: 'Impact', id: 'impact' },
-    { name: 'Experience', id: 'experience' },
+    { name: 'About',        id: 'about'        },
+    { name: 'Workflow',     id: 'workflow'     },
+    { name: 'Impact',       id: 'impact'       },
+    { name: 'Experience',   id: 'experience'   },
     { name: 'Architecture', id: 'architecture' },
-    { name: 'Projects', id: 'projects' },
-  ];
+    { name: 'Projects',     id: 'projects'     },
+  ].filter((link) => link.id === 'about' || !isSectionHidden(link.id));
 
   return (
     <nav

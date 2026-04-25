@@ -1,30 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { GitBranch, Search, Sparkles, RefreshCw, Check, Clock } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { GitBranch, Search, Sparkles, RefreshCw, Check, Clock, Hash } from 'lucide-react';
 
 /**
- * A continuously-running visualization of a Temporal-style research workflow:
- *
- *                          ┌─ fetch_evidence ─┐
- *  question → decompose ───┼─ fetch_evidence ─┼─→ synthesize → answer
- *                          └─ fetch_evidence ─┘
- *
- * Each activity moves through queued → running → done. Once per outer cycle
- * one of the parallel evidence activities visibly retries. Loops forever.
+ * A continuously-running visualization of a Temporal-style research workflow.
+ * Wrapped in a Temporal-UI-styled frame: workflow id, RUNNING pill, ms-precision
+ * elapsed timer, per-activity duration badges, and a streaming log feed below.
  */
 
 type Status = 'queued' | 'running' | 'retry' | 'done';
 
 const TICK_MS = 1100;
-const PHASES = 6; // decompose, parallel-1, parallel-2, synthesize, done-flash, reset
+const PHASES = 6; // 0..5
 
 interface ActivityNode {
   id: string;
   label: string;
   Icon: typeof GitBranch;
-  /** column position 0-4 */
   col: number;
-  /** row offset for parallel activities (-1, 0, 1) */
   row: -1 | 0 | 1;
 }
 
@@ -36,21 +29,13 @@ const ACTIVITIES: ActivityNode[] = [
   { id: 'synthesize', label: 'synthesize',     Icon: Sparkles,  col: 3, row: 0  },
 ];
 
-// SVG geometry — viewBox is 1000 x 380, padded 60 each side
 const COL_X = [120, 320, 540, 760, 940];
-const ROW_Y = [110, 190, 270] as const; // top, middle, bottom
+const ROW_Y = [110, 190, 270] as const;
 
-const BTN_W = 192;
-const BTN_H = 56;
+const BTN_W = 196;
+const BTN_H = 60;
 
 function statusFor(activity: ActivityNode, tick: number, retryActivity: string | null): Status {
-  // tick → which phase of the workflow we're in
-  // 0: decompose running
-  // 1: decompose done, all evidence running
-  // 2: evidence still running (parallel takes 2 ticks)
-  // 3: evidence done, synthesize running
-  // 4: all done (brief flash)
-  // 5: reset (everything queued)
   if (tick === 5) return 'queued';
 
   if (activity.id === 'decompose') {
@@ -76,22 +61,50 @@ function statusFor(activity: ActivityNode, tick: number, retryActivity: string |
 function nodeFor(id: string) {
   return ACTIVITIES.find(a => a.id === id)!;
 }
-
 function nodeCenter(node: ActivityNode): [number, number] {
   return [COL_X[node.col], ROW_Y[node.row + 1]];
 }
 
-const STATUS_STYLES: Record<Status, { ring: string; text: string; bg: string; icon: string }> = {
-  queued:  { ring: 'stroke-gray-300 dark:stroke-white/15', text: 'text-gray-400 dark:text-gray-500', bg: 'fill-white dark:fill-white/5',     icon: 'text-gray-400 dark:text-gray-500' },
-  running: { ring: 'stroke-secondary',                     text: 'text-secondary',                   bg: 'fill-secondary/10',                  icon: 'text-secondary' },
-  retry:   { ring: 'stroke-red-500',                       text: 'text-red-500',                     bg: 'fill-red-500/10',                    icon: 'text-red-500' },
-  done:    { ring: 'stroke-emerald-500 dark:stroke-emerald-400', text: 'text-emerald-600 dark:text-emerald-400', bg: 'fill-emerald-500/10', icon: 'text-emerald-600 dark:text-emerald-400' },
+const STATUS_STYLES: Record<Status, { ring: string; text: string; bg: string }> = {
+  queued:  { ring: 'stroke-gray-300 dark:stroke-white/15',                       text: 'text-gray-400 dark:text-gray-500',                  bg: 'fill-white dark:fill-white/[0.04]' },
+  running: { ring: 'stroke-secondary',                                            text: 'text-secondary',                                    bg: 'fill-secondary/10'                  },
+  retry:   { ring: 'stroke-red-500',                                              text: 'text-red-500',                                      bg: 'fill-red-500/10'                    },
+  done:    { ring: 'stroke-emerald-500 dark:stroke-emerald-400',                  text: 'text-emerald-600 dark:text-emerald-400',            bg: 'fill-emerald-500/10'                },
 };
+
+interface ActivityRecord {
+  durationMs: number;
+}
+const PRECOMPUTED_DURATIONS: Record<string, number> = {
+  decompose: 1100,
+  evidence_a: 1840,
+  evidence_b: 2260,
+  evidence_c: 1670,
+  synthesize: 980,
+};
+
+interface LogEntry {
+  id: number;
+  ts: number; // ms since cycle start
+  text: React.ReactNode;
+  level: 'info' | 'warn' | 'ok';
+}
+
+function shortId(seed: number) {
+  // Deterministic per cycle so the workflow id changes but is stable within a cycle.
+  const hex = Math.abs(Math.sin(seed) * 0xffffff).toString(16).padStart(6, '0').slice(0, 6);
+  return `research-${hex.slice(0, 6)}`;
+}
 
 const WorkflowDemo: React.FC = () => {
   const [tick, setTick] = useState(0);
   const [cycle, setCycle] = useState(0);
+  const [elapsed, setElapsed] = useState(0); // ms since current cycle started
+  const [logs, setLogs] = useState<LogEntry[]>([]);
+  const logIdRef = useRef(0);
+  const lastTickRef = useRef(-1);
 
+  // Phase advance
   useEffect(() => {
     const id = setInterval(() => {
       setTick(prev => {
@@ -103,10 +116,83 @@ const WorkflowDemo: React.FC = () => {
     return () => clearInterval(id);
   }, []);
 
-  // Pick a different evidence activity to retry every 2 cycles
+  // Smooth elapsed timer (resets each cycle)
+  useEffect(() => {
+    const start = performance.now();
+    let raf: number;
+    const loop = () => {
+      setElapsed(performance.now() - start);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [cycle]);
+
   const retryActivity = cycle % 2 === 1 ? ['evidence_a', 'evidence_b', 'evidence_c'][cycle % 3] : null;
 
-  // Edges defined as parent → child IDs
+  const workflowId = shortId(cycle + 1);
+  const completed = tick === 4 || tick === 5;
+  const statusLabel: 'RUNNING' | 'COMPLETED' = completed ? 'COMPLETED' : 'RUNNING';
+
+  // Emit log entries on tick transitions
+  useEffect(() => {
+    if (tick === lastTickRef.current) return;
+    lastTickRef.current = tick;
+
+    const ts = elapsed;
+    const newEntries: LogEntry[] = [];
+    const id = () => ++logIdRef.current;
+
+    if (tick === 0) {
+      newEntries.push({
+        id: id(), ts, level: 'info',
+        text: <><span className="text-gray-500">workflow</span> <span className="text-secondary">{workflowId}</span> started</>,
+      });
+      newEntries.push({
+        id: id(), ts: ts + 5, level: 'info',
+        text: <><span className="text-gray-500">activity</span> <span>decompose_question</span> queued</>,
+      });
+    } else if (tick === 1) {
+      newEntries.push({
+        id: id(), ts, level: 'ok',
+        text: <><span className="text-gray-500">activity</span> decompose_question <span className="text-emerald-400">completed</span> in {(PRECOMPUTED_DURATIONS.decompose / 1000).toFixed(2)}s</>,
+      });
+      newEntries.push({
+        id: id(), ts: ts + 8, level: 'info',
+        text: <>fetch_evidence × 3 fanned out (parallel)</>,
+      });
+    } else if (tick === 2 && retryActivity) {
+      newEntries.push({
+        id: id(), ts, level: 'warn',
+        text: <><span className="text-gray-500">activity</span> {retryActivity} retrying (attempt 2/4)</>,
+      });
+    } else if (tick === 3) {
+      ['a', 'b', 'c'].forEach((suffix, i) => {
+        const name = `evidence_${suffix}` as const;
+        newEntries.push({
+          id: id(), ts: ts + i * 14, level: 'ok',
+          text: <><span className="text-gray-500">activity</span> fetch_evidence_{suffix} <span className="text-emerald-400">completed</span> in {(PRECOMPUTED_DURATIONS[name] / 1000).toFixed(2)}s</>,
+        });
+      });
+      newEntries.push({
+        id: id(), ts: ts + 60, level: 'info',
+        text: <><span className="text-gray-500">activity</span> synthesize_answer queued</>,
+      });
+    } else if (tick === 4) {
+      newEntries.push({
+        id: id(), ts, level: 'ok',
+        text: <><span className="text-gray-500">activity</span> synthesize_answer <span className="text-emerald-400">completed</span> in {(PRECOMPUTED_DURATIONS.synthesize / 1000).toFixed(2)}s</>,
+      });
+      newEntries.push({
+        id: id(), ts: ts + 6, level: 'ok',
+        text: <><span className="text-gray-500">workflow</span> {workflowId} <span className="text-emerald-400">completed</span></>,
+      });
+    }
+
+    if (newEntries.length === 0) return;
+    setLogs(prev => [...prev, ...newEntries].slice(-10));
+  }, [tick, cycle, elapsed, retryActivity, workflowId]);
+
   const EDGES: Array<[string, string]> = [
     ['decompose', 'evidence_a'],
     ['decompose', 'evidence_b'],
@@ -162,172 +248,257 @@ const WorkflowDemo: React.FC = () => {
           </p>
         </div>
 
-        {/* The visualization */}
-        <div className="relative w-full">
-          <svg
-            viewBox="0 0 1000 380"
-            className="w-full h-auto"
-            role="img"
-            aria-label="Animated research workflow: decompose, parallel evidence fetch, synthesize"
-          >
-            {/* Edges */}
-            {EDGES.map(([fromId, toId]) => {
-              const from = nodeFor(fromId);
-              const to = nodeFor(toId);
-              const [x1, y1] = nodeCenter(from);
-              const [x2, y2] = nodeCenter(to);
-              const fromS = statusFor(from, tick, retryActivity);
-              const toS = statusFor(to, tick, retryActivity);
+        {/* Temporal-UI styled frame */}
+        <div className="rounded-3xl border border-primary/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm overflow-hidden">
+          {/* Top bar: workflow id + status + elapsed */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 md:px-7 py-3.5 border-b border-primary/10 dark:border-white/10 bg-white/30 dark:bg-white/[0.02] font-mono text-[12px]">
+            <div className="flex items-center gap-2">
+              <Hash size={12} className="text-gray-500" />
+              <span className="text-gray-500">workflow_id</span>
+              <span className="text-primary dark:text-white font-semibold">{workflowId}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={
+                "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider " +
+                (completed
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                  : 'bg-secondary/15 text-secondary border border-secondary/30')
+              }>
+                <span className={
+                  "w-1.5 h-1.5 rounded-full " +
+                  (completed ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-secondary animate-pulse')
+                } />
+                {statusLabel}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 ml-auto">
+              <Clock size={12} className="text-gray-500" />
+              <span className="text-gray-500">elapsed</span>
+              <span className="text-primary dark:text-white font-semibold tabular-nums">
+                {(elapsed / 1000).toFixed(2)}s
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-gray-500">runs</span>
+              <span className="text-primary dark:text-white font-semibold tabular-nums">{cycle + 1}</span>
+            </div>
+          </div>
 
-              // edge active = parent done AND child not queued
-              const active =
-                fromS === 'done' &&
-                (toS === 'running' || toS === 'retry' || toS === 'done');
+          {/* The visualization */}
+          <div className="px-5 md:px-7 pt-4 pb-2">
+            <svg
+              viewBox="0 0 1000 380"
+              className="w-full h-auto"
+              role="img"
+              aria-label="Animated research workflow: decompose, parallel evidence fetch, synthesize"
+            >
+              {/* Edges */}
+              {EDGES.map(([fromId, toId]) => {
+                const from = nodeFor(fromId);
+                const to = nodeFor(toId);
+                const [x1, y1] = nodeCenter(from);
+                const [x2, y2] = nodeCenter(to);
+                const fromS = statusFor(from, tick, retryActivity);
+                const toS = statusFor(to, tick, retryActivity);
+                const active =
+                  fromS === 'done' &&
+                  (toS === 'running' || toS === 'retry' || toS === 'done');
 
-              const x1Edge = x1 + BTN_W / 2;
-              const x2Edge = x2 - BTN_W / 2;
-              const midX = (x1Edge + x2Edge) / 2;
-              const path = `M ${x1Edge} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2Edge} ${y2}`;
+                const x1Edge = x1 + BTN_W / 2;
+                const x2Edge = x2 - BTN_W / 2;
+                const midX = (x1Edge + x2Edge) / 2;
+                const path = `M ${x1Edge} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2Edge} ${y2}`;
 
-              return (
-                <g key={`${fromId}-${toId}`}>
-                  <path
-                    d={path}
-                    fill="none"
-                    className={
-                      active
-                        ? 'stroke-secondary'
-                        : 'stroke-gray-300 dark:stroke-white/15'
-                    }
-                    strokeWidth={active ? 2.4 : 1.4}
-                    strokeDasharray={active ? '0' : '4 4'}
-                  />
-                  {active && (
-                    <motion.circle
-                      r={5}
-                      className="fill-secondary"
-                      initial={{ offsetDistance: '0%' }}
-                      animate={{ offsetDistance: '100%' }}
-                      transition={{
-                        duration: 0.9,
-                        ease: 'easeInOut',
-                      }}
-                      style={{
-                        offsetPath: `path('${path}')`,
-                        offsetRotate: '0deg',
-                      }}
+                return (
+                  <g key={`${fromId}-${toId}`}>
+                    <path
+                      d={path}
+                      fill="none"
+                      className={
+                        active
+                          ? 'stroke-secondary'
+                          : 'stroke-gray-300 dark:stroke-white/15'
+                      }
+                      strokeWidth={active ? 2.4 : 1.4}
+                      strokeDasharray={active ? '0' : '4 4'}
                     />
-                  )}
-                </g>
-              );
-            })}
+                    {active && (
+                      <motion.circle
+                        r={5}
+                        className="fill-secondary"
+                        initial={{ offsetDistance: '0%' }}
+                        animate={{ offsetDistance: '100%' }}
+                        transition={{ duration: 0.9, ease: 'easeInOut' }}
+                        style={{
+                          offsetPath: `path('${path}')`,
+                          offsetRotate: '0deg',
+                        }}
+                      />
+                    )}
+                  </g>
+                );
+              })}
 
-            {/* Activity nodes */}
-            {ACTIVITIES.map((a) => {
-              const [cx, cy] = nodeCenter(a);
-              const status = statusFor(a, tick, retryActivity);
-              const styles = STATUS_STYLES[status];
+              {/* Activity nodes */}
+              {ACTIVITIES.map((a) => {
+                const [cx, cy] = nodeCenter(a);
+                const status = statusFor(a, tick, retryActivity);
+                const styles = STATUS_STYLES[status];
+                const dur = PRECOMPUTED_DURATIONS[a.id];
 
-              return (
-                <motion.g
-                  key={a.id}
-                  initial={false}
-                  animate={{
-                    scale: status === 'running' || status === 'retry' ? [1, 1.04, 1] : 1,
-                  }}
-                  transition={{
-                    duration: 0.9,
-                    repeat: status === 'running' || status === 'retry' ? Infinity : 0,
-                    ease: 'easeInOut',
-                  }}
-                  style={{ originX: `${cx}px`, originY: `${cy}px` }}
-                >
-                  <rect
-                    x={cx - BTN_W / 2}
-                    y={cy - BTN_H / 2}
-                    width={BTN_W}
-                    height={BTN_H}
-                    rx={14}
-                    className={`${styles.bg} ${styles.ring}`}
-                    strokeWidth={2}
-                  />
-
-                  {/* Status pulse ring when running */}
-                  {(status === 'running' || status === 'retry') && (
-                    <motion.rect
+                return (
+                  <motion.g
+                    key={a.id}
+                    initial={false}
+                    animate={{
+                      scale: status === 'running' || status === 'retry' ? [1, 1.04, 1] : 1,
+                    }}
+                    transition={{
+                      duration: 0.9,
+                      repeat: status === 'running' || status === 'retry' ? Infinity : 0,
+                      ease: 'easeInOut',
+                    }}
+                    style={{ originX: `${cx}px`, originY: `${cy}px` }}
+                  >
+                    <rect
                       x={cx - BTN_W / 2}
                       y={cy - BTN_H / 2}
                       width={BTN_W}
                       height={BTN_H}
                       rx={14}
-                      fill="none"
-                      className={status === 'retry' ? 'stroke-red-500' : 'stroke-secondary'}
+                      className={`${styles.bg} ${styles.ring}`}
                       strokeWidth={2}
-                      initial={{ opacity: 0.6, scale: 1 }}
-                      animate={{ opacity: 0, scale: 1.18 }}
-                      transition={{ duration: 1.1, repeat: Infinity, ease: 'easeOut' }}
-                      style={{ transformOrigin: `${cx}px ${cy}px` }}
                     />
-                  )}
 
-                  {/* Label */}
-                  <text
-                    x={cx + 6}
-                    y={cy + 5}
-                    className={`font-mono ${styles.text} text-[14px]`}
-                    textAnchor="middle"
-                    fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                    fontSize="14"
-                  >
-                    {a.label}
-                  </text>
-                </motion.g>
-              );
-            })}
+                    {(status === 'running' || status === 'retry') && (
+                      <motion.rect
+                        x={cx - BTN_W / 2}
+                        y={cy - BTN_H / 2}
+                        width={BTN_W}
+                        height={BTN_H}
+                        rx={14}
+                        fill="none"
+                        className={status === 'retry' ? 'stroke-red-500' : 'stroke-secondary'}
+                        strokeWidth={2}
+                        initial={{ opacity: 0.6, scale: 1 }}
+                        animate={{ opacity: 0, scale: 1.18 }}
+                        transition={{ duration: 1.1, repeat: Infinity, ease: 'easeOut' }}
+                        style={{ transformOrigin: `${cx}px ${cy}px` }}
+                      />
+                    )}
 
-            {/* Endpoint labels */}
-            <text
-              x={20}
-              y={ROW_Y[1] + 5}
-              className="fill-gray-500 dark:fill-gray-400"
-              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-              fontSize="13"
-              fontWeight="600"
-            >
-              question
-            </text>
-            <text
-              x={980}
-              y={ROW_Y[1] + 5}
-              textAnchor="end"
-              className="fill-gray-500 dark:fill-gray-400"
-              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-              fontSize="13"
-              fontWeight="600"
-            >
-              answer
-            </text>
-          </svg>
+                    {/* Label */}
+                    <text
+                      x={cx}
+                      y={cy + 1}
+                      className={`${styles.text}`}
+                      textAnchor="middle"
+                      fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                      fontSize="13.5"
+                      fontWeight="600"
+                    >
+                      {a.label}
+                    </text>
 
-          {/* Legend below */}
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-[11px] uppercase tracking-widest font-semibold">
-            <span className="flex items-center gap-2 text-gray-500">
-              <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-white/30 inline-block" />
-              Queued
-            </span>
-            <span className="flex items-center gap-2 text-secondary">
-              <RefreshCw size={12} className="animate-spin-slow" />
-              Running
-            </span>
-            <span className="flex items-center gap-2 text-red-500">
-              <Clock size={12} />
-              Retrying
-            </span>
-            <span className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-              <Check size={12} />
-              Done
-            </span>
+                    {/* Duration / status badge below the node */}
+                    <text
+                      x={cx}
+                      y={cy + BTN_H / 2 + 18}
+                      className={`${styles.text}`}
+                      textAnchor="middle"
+                      fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                      fontSize="10.5"
+                      opacity={0.85}
+                    >
+                      {status === 'queued' && '— queued —'}
+                      {status === 'running' && `${(dur / 1000).toFixed(2)}s`}
+                      {status === 'retry' && `retry · attempt 2/4`}
+                      {status === 'done' && `✓ ${(dur / 1000).toFixed(2)}s`}
+                    </text>
+                  </motion.g>
+                );
+              })}
+
+              {/* Endpoint labels */}
+              <text
+                x={20}
+                y={ROW_Y[1] + 5}
+                className="fill-gray-500 dark:fill-gray-400"
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                fontSize="13"
+                fontWeight="600"
+              >
+                question
+              </text>
+              <text
+                x={980}
+                y={ROW_Y[1] + 5}
+                textAnchor="end"
+                className="fill-gray-500 dark:fill-gray-400"
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                fontSize="13"
+                fontWeight="600"
+              >
+                answer
+              </text>
+            </svg>
           </div>
+
+          {/* Log feed */}
+          <div className="border-t border-primary/10 dark:border-white/10 bg-[#1a1d29] dark:bg-[#0f1117]">
+            <div className="flex items-center gap-2 px-5 md:px-7 py-2.5 border-b border-white/5">
+              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-gray-400 font-semibold">
+                event log · live
+              </span>
+            </div>
+            <div className="px-5 md:px-7 py-3 font-mono text-[12px] text-gray-300 leading-[1.7] min-h-[152px] max-h-[152px] overflow-hidden flex flex-col-reverse">
+              <AnimatePresence initial={false}>
+                {logs.slice(-6).map(entry => (
+                  <motion.div
+                    key={entry.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex gap-3"
+                  >
+                    <span className="text-gray-600 tabular-nums shrink-0 w-[60px]">
+                      [{(entry.ts / 1000).toFixed(2)}s]
+                    </span>
+                    <span className={
+                      entry.level === 'warn' ? 'text-red-400'
+                      : entry.level === 'ok' ? 'text-gray-200'
+                      : 'text-gray-300'
+                    }>
+                      {entry.text}
+                    </span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+
+        {/* Legend below */}
+        <div className="mt-6 flex flex-wrap justify-center gap-6 text-[11px] uppercase tracking-widest font-semibold">
+          <span className="flex items-center gap-2 text-gray-500">
+            <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-white/30 inline-block" />
+            Queued
+          </span>
+          <span className="flex items-center gap-2 text-secondary">
+            <RefreshCw size={12} className="animate-spin-slow" />
+            Running
+          </span>
+          <span className="flex items-center gap-2 text-red-500">
+            <Clock size={12} />
+            Retrying
+          </span>
+          <span className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+            <Check size={12} />
+            Done
+          </span>
         </div>
       </div>
     </section>

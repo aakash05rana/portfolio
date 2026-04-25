@@ -11,6 +11,7 @@ import CodeShowcase from './components/CodeShowcase';
 import Projects from './components/Projects';
 import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
+import Section from './components/Section';
 
 const App: React.FC = () => {
   return (
@@ -19,14 +20,14 @@ const App: React.FC = () => {
       <Navbar />
       <main>
         <Hero />
-        <WorkflowDemo />
-        <Impact />
-        <Skills />
-        <Experience />
-        <Achievements />
-        <SystemDiagram />
-        <CodeShowcase />
-        <Projects />
+        <Section id="workflow"><WorkflowDemo /></Section>
+        <Section id="impact"><Impact /></Section>
+        <Section id="skills"><Skills /></Section>
+        <Section id="experience"><Experience /></Section>
+        <Section id="achievements"><Achievements /></Section>
+        <Section id="architecture"><SystemDiagram /></Section>
+        <Section id="code"><CodeShowcase /></Section>
+        <Section id="projects"><Projects /></Section>
       </main>
       <Footer />
     </div>
