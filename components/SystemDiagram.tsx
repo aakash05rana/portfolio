@@ -122,7 +122,7 @@ const SystemDiagram: React.FC = () => {
             </h2>
           </div>
           <p className="max-w-md text-gray-600 dark:text-gray-400 text-base md:text-lg leading-relaxed font-medium md:text-right">
-            How a request flows through the authorization stack at Autonomize.ai. Hover any node to highlight its neighbors.
+            Genesis AuthZ — designed and built from scratch to replace per-service RBAC across the platform. Owns ~80 endpoints across 8+ services behind a single SDK. Hover any node to highlight its neighbors.
           </p>
         </div>
 

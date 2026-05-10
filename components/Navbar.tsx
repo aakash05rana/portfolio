@@ -48,6 +48,7 @@ const Navbar: React.FC = () => {
     { name: 'Workflow',     id: 'workflow'     },
     { name: 'Impact',       id: 'impact'       },
     { name: 'Experience',   id: 'experience'   },
+    { name: 'Writing',      id: 'writing'      },
     { name: 'Architecture', id: 'architecture' },
     { name: 'Projects',     id: 'projects'     },
   ].filter((link) => link.id === 'about' || !isSectionHidden(link.id));

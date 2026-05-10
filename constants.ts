@@ -1,6 +1,7 @@
 import {
   Brain, Layers, Zap, Code, Server, Monitor, Database, Cloud, Shield,
   Sparkles, Cpu, Activity, GaugeCircle, Briefcase, Trophy, BookOpen, Users,
+  FileText,
 } from 'lucide-react';
 import type {
   SkillCategory, ExperienceItem, FeaturedProject, SocialLinks,
@@ -21,7 +22,7 @@ export const HERO_INTRO = (
 );
 
 export const HERO_STATS: HeroStat[] = [
-  { label: 'YEARS BUILDING BACKENDS', value: 4,    suffix: '+', icon: Briefcase },
+  { label: 'YEARS BUILDING BACKENDS', value: 5,    suffix: '+', icon: Briefcase },
   { label: 'SERVICES OWNED',          value: 8,    suffix: '+', icon: Server    },
   { label: 'PRODUCTION RELEASES',     value: 50,   suffix: '+', icon: Sparkles  },
   { label: 'EVENTS / SEC AT PEAK',    value: 1000, suffix: '+', icon: Activity  },
@@ -31,17 +32,17 @@ export const IMPACT_STATS: ImpactStat[] = [
   {
     value: '99.9',
     suffix: '%',
-    label: 'Uptime',
+    label: 'Uptime · 12+ months',
     description:
-      'Sustained across multi-tenant platform services. OpenTelemetry-traced, Prometheus-alerted, on-call playbooks tested in production.',
+      'Sustained across 8+ multi-tenant platform services for 12+ rolling months. OpenTelemetry-traced, Prometheus-alerted, on-call playbooks tested in production.',
     icon: GaugeCircle,
   },
   {
     value: '~80',
     suffix: '',
-    label: 'API Endpoints Secured',
+    label: 'Endpoints unified across 8 services',
     description:
-      'Hand-rolled RBAC across the platform replaced with a unified authorization SDK. One source of truth across 8+ backend services.',
+      'Per-service hand-rolled RBAC replaced with one OpenFGA-backed authorization service behind a Python SDK. One source of truth, one audit trail, one place to revoke during an incident.',
     icon: Shield,
   },
   {
@@ -49,15 +50,15 @@ export const IMPACT_STATS: ImpactStat[] = [
     suffix: '+/sec',
     label: 'Real-Time Events',
     description:
-      'Kafka pipelines feeding Qdrant for vector similarity search and Redis Streams for fan-out across the platform.',
+      'Kafka pipelines feeding Qdrant for vector similarity search and Redis Streams for fan-out. Powers the agentic workflow runtime serving every backend service that needs real-time agent state.',
     icon: Activity,
   },
   {
     value: '<45',
     suffix: 'min',
-    label: 'RTO',
+    label: 'RTO · RPO <60s',
     description:
-      'Recovery Time Objective consistently met under simulated regional failover. RPO under 60 seconds via continuous replication.',
+      'Multi-region disaster recovery on Kafka MirrorMaker2 + Azure Flexible Server replication. RTO under 45 min, RPO under 60 sec, validated via simulated regional failover.',
     icon: Cpu,
   },
 ];
@@ -139,6 +140,7 @@ export const EXPERIENCE: ExperienceItem[] = [
                 'Modeled the OpenFGA graph: a four-tier scope hierarchy (System → Org → Project → User) with parent-tuple inheritance and migration tooling for model versioning.',
                 'Designed the dual-role system: 1-hop platform roles (auto-provisioned via Keycloak event listeners) and 3-hop solution roles for app-defined RBAC, both behind the same FGA store.',
                 'Customized Keycloak end-to-end — custom SPIs (event listeners, account adapters, org extensions), packaged server image, OIDC brokering to Azure AD / Microsoft Entra and Cigna SSO.',
+                'Driving Postgres RLS-based tenant isolation across ai-studio-v2-backend and genesis-authz — role-per-tenant with SET LOCAL ROLE per transaction, cloud-IAM-authenticated connections (no static DB passwords), RLS policies enforcing organization_id at the database layer.',
               ],
             },
             {
@@ -338,6 +340,19 @@ export const PROJECTS: FeaturedProject[] = [
       'Secure payment-gateway integration and wallet management.',
       'WebSocket-driven live score updates and push notifications.',
     ],
+  },
+];
+
+export const WRITING = [
+  {
+    title: 'What Two Years of OpenFGA in a Multi-Tenant SaaS Taught Me About Modeling Authority',
+    publication: 'Medium',
+    date: 'May 2026',
+    summary:
+      'On scope hierarchies, the platform-vs-solution role split, and why visibility cascades but authority doesn\'t. A field report from running OpenFGA in production across a healthcare AI platform.',
+    href: 'https://medium.com/@aakash_rana/what-two-years-of-openfga-in-a-multi-tenant-saas-taught-me-about-modeling-authority-0225777cca49',
+    icon: FileText,
+    tags: ['OpenFGA', 'Authorization', 'Multi-Tenant SaaS'],
   },
 ];
 

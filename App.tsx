@@ -6,6 +6,7 @@ import Impact from './components/Impact';
 import Skills from './components/Skills';
 import Experience from './components/Experience';
 import Achievements from './components/Achievements';
+import Writing from './components/Writing';
 import SystemDiagram from './components/SystemDiagram';
 import CodeShowcase from './components/CodeShowcase';
 import Projects from './components/Projects';
@@ -24,6 +25,7 @@ const App: React.FC = () => {
         <Section id="impact"><Impact /></Section>
         <Section id="skills"><Skills /></Section>
         <Section id="experience"><Experience /></Section>
+        <Section id="writing"><Writing /></Section>
         <Section id="achievements"><Achievements /></Section>
         <Section id="architecture"><SystemDiagram /></Section>
         <Section id="code"><CodeShowcase /></Section>

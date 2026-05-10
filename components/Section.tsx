@@ -6,7 +6,7 @@ import React from 'react';
  *   VITE_HIDDEN_SECTIONS=workflow,code,architecture
  *
  * Section IDs accepted: workflow, impact, skills, experience,
- *                       achievements, architecture, code, projects.
+ *                       writing, achievements, architecture, code, projects.
  *
  * Empty / missing env => everything visible.
  */

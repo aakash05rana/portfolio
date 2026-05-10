@@ -53,11 +53,16 @@ const ProjectDetailView: React.FC<Props> = ({ data, onClose }) => {
     return () => { document.body.style.overflow = ''; };
   }, []);
 
-  /* ── Stagger reveal via IntersectionObserver ── */
+  /* ── Stagger reveal via IntersectionObserver ──
+   * Refs from children fire BEFORE the parent useEffect runs, so we can't
+   * rely on observerRef being ready when child refs arrive. We collect all
+   * pending elements in a Set and observe them once the observer is built.
+   */
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const pendingElsRef = useRef<Set<HTMLElement>>(new Set());
 
   useEffect(() => {
-    observerRef.current = new IntersectionObserver(
+    const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
@@ -67,11 +72,40 @@ const ProjectDetailView: React.FC<Props> = ({ data, onClose }) => {
       },
       { root: panelRef.current, threshold: 0.15 }
     );
-    return () => observerRef.current?.disconnect();
+    observerRef.current = obs;
+    pendingElsRef.current.forEach((el) => obs.observe(el));
+    pendingElsRef.current.clear();
+
+    /* Safety net: if the observer somehow misses an element (e.g. it was
+     * already inside the viewport at mount time and the browser fires no
+     * intersection event), mark the hero items visible after a short delay
+     * so the modal never appears empty. */
+    const safety = window.setTimeout(() => {
+      setVisibleIds((prev) => {
+        if (prev.size > 0) return prev;
+        const next = new Set(prev);
+        if (panelRef.current) {
+          panelRef.current
+            .querySelectorAll<HTMLElement>('[id^="detail-"]')
+            .forEach((el) => next.add(el.id));
+        }
+        return next;
+      });
+    }, 600);
+
+    return () => {
+      obs.disconnect();
+      window.clearTimeout(safety);
+    };
   }, []);
 
   const observeRef = useCallback((el: HTMLElement | null) => {
-    if (el && observerRef.current) observerRef.current.observe(el);
+    if (!el) return;
+    if (observerRef.current) {
+      observerRef.current.observe(el);
+    } else {
+      pendingElsRef.current.add(el);
+    }
   }, []);
 
   /* ── Close ── */
