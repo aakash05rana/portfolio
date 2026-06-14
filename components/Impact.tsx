@@ -74,9 +74,9 @@ const Impact: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="font-serif text-5xl sm:text-6xl md:text-7xl font-black leading-none tracking-tight mb-4">
-                  {stat.value}
-                  <span className="text-secondary">{stat.suffix}</span>
+                <div className="font-serif font-black leading-none tracking-tight mb-4 flex items-baseline flex-wrap gap-x-1 min-w-0">
+                  <span className="text-4xl sm:text-5xl md:text-6xl">{stat.value}</span>
+                  <span className="text-secondary text-xl md:text-2xl font-bold">{stat.suffix}</span>
                 </div>
 
                 <h3 className="font-serif text-lg md:text-xl font-bold mb-3">

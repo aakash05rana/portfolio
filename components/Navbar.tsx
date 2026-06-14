@@ -57,8 +57,8 @@ const Navbar: React.FC = () => {
     <nav
       className={`fixed w-full z-[100] transition-all duration-500 ${
         isScrolled
-          ? 'bg-white/90 dark:bg-primary/90 backdrop-blur-xl shadow-sm py-3'
-          : 'bg-transparent py-8'
+          ? 'bg-white/85 dark:bg-darkbg/85 backdrop-blur-xl shadow-lg shadow-primary/5 border-b border-primary/10 dark:border-white/10 py-3'
+          : 'bg-transparent border-b border-transparent py-8'
       }`}
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-12 flex justify-between items-center">

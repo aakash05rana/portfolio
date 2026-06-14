@@ -72,7 +72,7 @@ const Hero: React.FC = () => {
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
 
           {/* Left: Headline */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -88,7 +88,7 @@ const Hero: React.FC = () => {
               </span>
             </motion.div>
 
-            <h1 className="font-serif text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-black leading-[0.95] md:leading-[0.9] text-primary dark:text-white tracking-tighter">
+            <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black leading-[0.95] md:leading-[0.9] text-primary dark:text-white tracking-tighter break-words">
               <motion.span
                 initial={{ opacity: 0, y: 28 }}
                 animate={{ opacity: 1, y: 0 }}
