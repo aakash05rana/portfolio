@@ -4,6 +4,15 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "redirects": [
-    { "source": "/:path*", "destination": "https://aakashrana-site.vercel.app/", "permanent": false }
+    {
+      "source": "/",
+      "destination": "https://aakashrana-site.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)",
+      "destination": "https://aakashrana-site.vercel.app/",
+      "permanent": false
+    }
   ]
 }
